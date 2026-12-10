@@ -104,15 +104,23 @@ async Task Evaluare()
     if (config.Length == 0) config = "fara-nume";
     foreach (var c in Path.GetInvalidFileNameChars()) config = config.Replace(c, '-');
 
-    var items = JsonSerializer.Deserialize<List<EvalItem>>(
+    var items = (JsonSerializer.Deserialize<List<EvalItem>>(
         File.ReadAllText("eval.json"),
-        new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+        new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? []) 
+        .Take(30)
+        .ToList();
+    Console.WriteLine($"Numar intrebari evaluate: {items.Count}");
 
     var rows = new List<EvalRow>();
     foreach (var it in items)
     {
         CallToolResult r = await mcp.CallToolAsync("search_documents",
             new Dictionary<string, object?> { ["query"] = it.Question, ["source"] = it.Source, ["top"] = 5 });
+        if (r.IsError == true)
+        {
+            throw new InvalidOperationException(
+                $"Eroare la evaluarea intrebarii: {it.Question}");
+        }
         int place = 0; double firstScore = 0; int i = 0;
         foreach (var block in r.Content.OfType<TextContentBlock>())
         {
@@ -148,6 +156,8 @@ async Task Evaluare()
     var path = Path.Combine("results", $"{config}.json");
     File.WriteAllText(path, JsonSerializer.Serialize(summary, new JsonSerializerOptions { WriteIndented = true }));
     Console.WriteLine($"Rezultatele au fost scrise în {Path.GetFullPath(path)}. Copiați fișierul în repository și comiteți-l.");
+    Console.WriteLine("\nApasa Enter pentru a inchide consola...");
+    Console.ReadLine();
 }
 
 // hash-ul commit-ului curent (sau "necunoscut", dacă git nu este disponibil)

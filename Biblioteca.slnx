@@ -1,4 +1,12 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="../../../Desktop/Sisteme Big Data/RAPORT.md" />
+  </Folder>
+  <Folder Name="/Solution Items/results/">
+    <File Path="C1-sectiuni.json" />
+    <File Path="C2-fixed.json" />
+    <File Path="C3-overlap.json" />
+  </Folder>
   <Project Path="Biblioteca.Agent/Biblioteca.Agent.csproj" Id="924c6861-776c-42f3-b8cc-18aacbdf2ea1" />
   <Project Path="Biblioteca.Client/Biblioteca.Client.csproj" Id="949003c7-b7e9-49a4-acd8-b1e80a0859a7" />
   <Project Path="Biblioteca.Embeddings/Biblioteca.Embeddings.csproj" Id="1224ac78-72ef-4090-8300-97d3fc19062e" />

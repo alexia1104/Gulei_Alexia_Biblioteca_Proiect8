@@ -10,6 +10,11 @@ using Biblioteca.Data;
 public class DocumentIndex
 {
     // ---------- Misiunea 3 · Partea B: schimbați modul și reporniți Biblioteca ----------
+
+    //pt experiment:
+    // C1 = "sectiuni"
+    // C2 = "fixed"
+    // C3 = "overlap"
     public const string ChunkMode = "sectiuni";          // "document" | "sectiuni" | "propozitii"
 
     private readonly VectorStoreCollection<string, DocumentChunk> _collection;
@@ -22,7 +27,9 @@ public class DocumentIndex
         _collection = store.GetCollection<string, DocumentChunk>("biblioteca");
     }
 
-    public int Count { get; private set; }
+    public int Count { get; private set; } //numarul total de fragmente indexate (regulament + carti)
+    public int RegulationChunkCount { get; private set; } //numarul de fragmente din regulament
+    public double AverageChunkLength { get; private set; } //lungimea medie a fragmentelor (în caractere)
 
     public async Task BuildAsync(LibraryContext db, string regulamentPath, CancellationToken ct = default)
     {
@@ -30,6 +37,14 @@ public class DocumentIndex
 
         // 1 · regulamentul, împărțit în fragmente
         var parts = Chunker.Split(await File.ReadAllTextAsync(regulamentPath, ct), ChunkMode);
+
+        // Statistici pt chunking
+        RegulationChunkCount = parts.Count;
+
+        AverageChunkLength = parts.Count > 0
+            ? parts.Average(p => p.Text.Length)
+            : 0;
+
         for (int i = 0; i < parts.Count; i++)
         {
             await _collection.UpsertAsync(new DocumentChunk
@@ -69,6 +84,8 @@ public class DocumentIndex
         Count = parts.Count + books.Count;
         _log.LogInformation("RAG: {Parts} fragmente din regulament ({Mode}) + {Books} cărți indexate.",
             parts.Count, ChunkMode, books.Count);
+        _log.LogInformation("Strategie chunking: {Mode} | " + "Numar fragmente: {Chunks} | " + "Lungime medie: {Average:F2} caractere",
+        ChunkMode, RegulationChunkCount, AverageChunkLength);
     }
 
     public async Task<List<DocumentHit>> SearchAsync(string query, int top, string? source, CancellationToken ct = default)
